@@ -1,0 +1,23 @@
+{
+  "servers": {
+    "playwright-test": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "playwright",
+        "run-test-mcp-server"
+      ]
+    },
+    "ado": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@azure-devops/mcp", "IST-PandSD", "--authentication", "azcli"],
+      "env": {
+        "ado_mcp_project": "PALMS",
+        "ado_mcp_team": "Saber Team 1",
+        "NODE_EXTRA_CA_CERTS": "C:\\Users\\Aditya.gautam\\corporate-ca-bundle.pem"
+      }
+    }
+  },
+  "inputs": []
+}

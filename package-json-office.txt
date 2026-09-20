@@ -1,0 +1,60 @@
+{
+  "name": "palms_pw_ts_poc",
+  "version": "1.0.0",
+  "description": "PALMS Playwright End to End Tests",
+  "main": "index.js",
+  "scripts": {
+    "prettier:format": "prettier --write '**/*.{js,jsx,ts,tsx,css,md,json}' --config .prettierrc.json",
+    "test": "playwright test",
+    "ui": "cucumber-js test",
+    "env:qa": "cross-env environment=QA npx playwright test --project=api",
+    "env:dev": "cross-env environment=DEV npx playwright test --project=api",
+    "env:uat": "cross-env environment=UAT npx playwright test --project=api",
+    "test:trace": "playwright test --trace on",
+    "test:ui:chromium": "playwright test --project=chromium",
+    "test:ui:edge": "playwright test --project=edge",
+    "test:api": "playwright test --project=api",
+    "allure-report": "allure generate ./allure-results --clean && allure open",
+    "test-html-report": "playwright test --reporter=html",
+    "test-json-report": "PLAYWRIGHT_JSON_OUTPUT_NAME=results.json playwright test --browser=chromium --reporter=json"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@cucumber/cucumber": "^10.8.0",
+    "@faker-js/faker": "^8.4.1",
+    "@playwright/test": "1.61.1",
+    "@types/lodash": "4.14.202",
+    "@types/mssql": "^9.1.5",
+    "@types/node": "^20.14.10",
+    "allure-playwright": "2.12.2",
+    "cross-env": "^7.0.3",
+    "dotenv": "16.4.5",
+    "lodash": "^4.18.1",
+    "playwright-bdd": "9.2.0",
+    "pdf-parse": "^2.4.5",
+    "ts-node": "^10.9.2"
+  },
+  "dependencies": {
+    "@azure/cosmos": "^4.0.0",
+    "@azure/identity": "^4.4.0",
+    "dayjs": "^1.11.13",
+    "moment": "^2.30.1",
+    "mssql": "^11.0.1",
+    "mysql2": "^3.10.3",
+    "playwright": "1.61.1",
+    "python": "^0.0.4",
+    "ts-generic-collections-linq": "^1.0.7",
+    "typeorm": "^0.3.20",
+    "uuid": "^10.0.0",
+    "winston": "^3.13.1"
+  },
+  "//": [
+    "Comment: This is to due to typeorm '0.3.20' not being compatible with mssql version '^11.0.1'",
+    "this will need to be removed when typeorm is updated"
+  ],
+  "overrides": {
+    "mssql": "$mssql"
+  }
+}

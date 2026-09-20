@@ -1,0 +1,38 @@
+trigger: none
+schedules:
+  - cron: "0 16 * * 1-5"
+    displayName: Run test every work day at 2:00am Brisbane Time
+    branches:
+      include:
+        - main
+    always: true
+
+parameters:
+  - name: Debug
+    displayName: Run pipeline in debug mode
+    type: string
+    default: false
+    values:
+      - true
+      - false
+
+resources:
+  repositories:
+    - repository: PALMS_Pipelines
+      type: git
+      name: PALMS_Pipelines
+
+pool:
+  name: Shared-ACA-Testing-Lin-Standard
+
+variables:
+  - name: System.Debug
+    value: ${{ parameters.Debug }}
+
+stages:
+  - template: /templates/automated_tests_all_stages_pw.yml@PALMS_Pipelines
+    parameters:
+      testType: API
+      testFolders:
+        - name: "api_amex"
+          filePath: "api/amex"

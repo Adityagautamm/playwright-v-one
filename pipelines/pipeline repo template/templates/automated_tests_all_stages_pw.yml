@@ -1,0 +1,89 @@
+parameters:
+  - name: testType
+    type: string
+    default: API
+  - name: testFolders
+    type: object
+    default: []
+  - name: testTag
+    type: string
+    default: ""
+
+stages:
+  - stage: Dev
+    displayName: Run Test on Dev
+    jobs:
+      - ${{ each testFolder in parameters.testFolders }}:
+          - job: RunTests_${{ testFolder.name }}
+            displayName: Run Tests - ${{ testFolder.name }}${{ parameters.testTag }}
+            variables:
+              - group: vg-rt-psd-palms-playwright-dev
+              - group: vg-rt-psd-palms-np
+            steps:
+              - template: /templates/automated_tests_pw.yml@PALMS_Pipelines
+                parameters:
+                  testFolder: "${{ testFolder.filePath }}"
+                  testName: "${{ testFolder.name }}"
+                  testTag: "${{ parameters.testTag }}"
+                  environment: "DEV"
+                  testType: "${{ parameters.testType }}"
+                  npmArtifactToken: $(artifactory-npm-access-token)
+                  npmArtifactEmail: $(email)
+
+  - stage: QA
+    displayName: Run Test on QA
+    dependsOn: Dev
+    condition: and(always(), ne(variables['Build.Reason'], 'PullRequest'))
+    jobs:
+      - ${{ each testFolder in parameters.testFolders }}:
+          - job: RunTests_${{ testFolder.name }}
+            displayName: Run Tests - ${{ testFolder.name }}${{ parameters.testTag }}
+            variables:
+              - group: vg-rt-psd-palms-np
+              - group: vg-rt-psd-palms-playwright-qa
+            steps:
+              - template: /templates/automated_tests_pw.yml@PALMS_Pipelines
+                parameters:
+                  testFolder: "${{ testFolder.filePath }}"
+                  testName: "${{ testFolder.name }}"
+                  testTag: "${{ parameters.testTag }}"
+                  environment: "QA"
+                  testType: "${{ parameters.testType }}"
+                  npmArtifactToken: $(artifactory-npm-access-token)
+                  npmArtifactEmail: $(email)
+
+  - stage: UAT
+    displayName: Run Test on UAT
+    dependsOn: QA
+    condition: |
+      and(
+        ne(variables['Build.Reason'], 'PullRequest'),
+        or(
+          and(
+            eq(variables['Build.Reason'], 'Schedule'),
+            eq(variables['runOnTimeTrigger'], 'true'),
+            always()
+          ),
+          and(
+            eq(variables['Build.Reason'], 'Manual'),
+            always()
+          )
+        )
+      )
+    jobs:
+      - ${{ each testFolder in parameters.testFolders }}:
+          - job: RunTests_${{ testFolder.name }}
+            displayName: Run Tests - ${{ testFolder.name }}${{ parameters.testTag }}
+            variables:
+              - group: vg-rt-psd-palms-np
+              - group: vg-rt-psd-palms-playwright-uat
+            steps:
+              - template: /templates/automated_tests_pw.yml@PALMS_Pipelines
+                parameters:
+                  testFolder: "${{ testFolder.filePath }}"
+                  testName: "${{ testFolder.name }}"
+                  testTag: "${{ parameters.testTag }}"
+                  environment: "UAT"
+                  testType: "${{ parameters.testType }}"
+                  npmArtifactToken: $(artifactory-npm-access-token)
+                  npmArtifactEmail: $(email)
